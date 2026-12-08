@@ -1,6 +1,10 @@
+import logging
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+
+logger = logging.getLogger('organized.webhooks')
 
 class MockUserMeView(APIView):
     def get(self, request):
@@ -106,5 +110,6 @@ class HermesWebhookView(APIView):
                 assignment.save()
                 
             return Response({"message": "Webhook processed"}, status=status.HTTP_200_OK)
-        except Exception as e:
-            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        except Exception:
+            logger.exception("Hermes webhook failed for assignment %s", assignment_id)
+            return Response({"error": "Webhook processing failed"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
